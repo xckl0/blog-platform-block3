@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Блог-платформа</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">К содержанию</a>
+  <header class="top">
+    <div class="wrap top__inner">
+      <a class="brand" href="#list">Блог-платформа</a>
+      <nav aria-label="Разделы">
+        <a href="#list" id="list-link">Статьи</a>
+        <a href="#new" id="new-link" hidden>Написать</a>
+        <a href="#login" id="login-link">Войти</a>
+        <button id="logout" type="button" class="quiet" hidden>Выйти</button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap main" id="content" tabindex="-1">
+    <p class="notice" id="demo" hidden>Демонстрация с примерами статей. Для входа и публикации запустите проект через Docker.</p>
+    <div id="announcement" role="status" aria-live="polite"></div>
+    <div id="screen"></div>
+  </main>
+  <footer class="wrap footer">Учебная практика · Вариант 4<span id="footer-account"></span></footer>
+
+  <template id="list-template">
+    <h1 tabindex="-1">Статьи блога</h1>
+    <form class="search" role="search">
+      <div><label for="search">Поиск по заголовку</label><input id="search" name="q" type="search" maxlength="200" placeholder="Например, Docker"></div>
+      <button type="submit">Найти</button>
+    </form>
+    <div class="result" aria-busy="false"></div>
+  </template>
+  <template id="article-template">
+    <a class="back" href="#list">← К статьям</a>
+    <div class="result" aria-busy="false"></div>
+  </template>
+  <template id="editor-template">
+    <a class="back" href="#list">← К статьям</a>
+    <h1 tabindex="-1"></h1>
+    <div class="result" aria-busy="false"></div>
+    <form class="stack" hidden>
+      <div><label for="title">Заголовок</label><input id="title" name="title" required maxlength="200"></div>
+      <div><label for="article-text">Текст статьи</label><textarea id="article-text" name="content" required maxlength="20000" rows="9"></textarea></div>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="actions"><button type="submit">Сохранить</button><a class="back cancel" href="#list">Отмена</a></div>
+    </form>
+  </template>
+  <template id="login-template">
+    <h1 tabindex="-1"></h1>
+    <form class="stack">
+      <div><label for="username">Имя пользователя</label><input id="username" name="username" autocomplete="username" required minlength="3" maxlength="64" autocapitalize="none" spellcheck="false"></div>
+      <div><label for="password">Пароль</label><input id="password" name="password" type="password" required minlength="10" maxlength="128"></div>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="actions"><button type="submit"></button><a class="back switch" href="#register"></a></div>
+    </form>
+  </template>
+</body>
+</html>
