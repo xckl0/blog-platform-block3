@@ -1,8 +1,10 @@
+import { demoAccount, demoPassword, getDemoUser, setDemoSession, demoRequest } from './demo.js';
+
 const $ = (selector, root = document) => root.querySelector(selector);
 const screen = $('#screen');
 const demo = location.hostname.endsWith('.github.io') || new URLSearchParams(location.search).has('demo');
 let token = '';
-let user = null;
+let user = demo ? getDemoUser() : null;
 let navigation;
 let flash = '';
 
@@ -20,20 +22,13 @@ function link(text, href, className = 'back') {
 }
 
 async function request(path, { method = 'GET', body, signal } = {}) {
-  let url = path;
-  let demoList = false;
-  if (demo) {
-    demoList = path.startsWith('/api/articles?');
-    const id = /^\/api\/articles\/(\d+)$/.exec(path)?.[1];
-    if (!demoList && !id) throw new Error('В демонстрации доступно чтение статей.');
-    url = './demo.json';
-  }
+  if (demo) return demoRequest(path, { method, body, signal, user });
   const headers = { Accept: 'application/json' };
   if (body) headers['Content-Type'] = 'application/json';
   if (token) headers.Authorization = `Bearer ${token}`;
   let response;
   try {
-    response = await fetch(url, { method, headers, body: body && JSON.stringify(body), signal });
+    response = await fetch(path, { method, headers, body: body && JSON.stringify(body), signal });
   } catch (error) {
     if (error.name === 'AbortError') throw error;
     throw new Error('Нет связи с сервером. Проверьте подключение и повторите запрос.');
@@ -49,18 +44,7 @@ async function request(path, { method = 'GET', body, signal } = {}) {
     throw new Error(data?.error?.message || `Ошибка запроса (${response.status}).`);
   }
   if (!data) throw new Error('Сервер вернул ответ в неизвестном формате.');
-  if (!demo) return data;
-  if (demoList) {
-    const params = new URLSearchParams(path.split('?')[1]);
-    const q = params.get('q').toLowerCase();
-    const offset = Number(params.get('offset'));
-    const limit = Number(params.get('limit'));
-    const matches = data.filter(article => article.title.toLowerCase().includes(q));
-    return { items: matches.slice(offset, offset + limit), total: matches.length };
-  }
-  const article = data.find(item => item.id === Number(path.split('/').at(-1)));
-  if (!article) throw new Error('Статья не найдена.');
-  return article;
+  return data;
 }
 
 function show(template) {
@@ -127,15 +111,16 @@ function renderList(params, signal) {
       const summary = article.content.slice(0, 130);
       const read = link('Читать статью', `#article/${article.id}`, 'back card__more');
       read.setAttribute('aria-label', `Читать статью «${article.title}»`);
-      card.append(node('h2', article.title), node('p', articleMeta(article), 'meta'),
-        node('p', summary + (article.content.length > summary.length ? '…' : '')), read);
+      const heading = node('div', '', 'card__heading');
+      heading.append(node('h2', article.title), node('p', articleMeta(article), 'meta'));
+      card.append(heading, node('p', summary + (article.content.length > summary.length ? '…' : ''), 'card__summary'), read);
       cards.append(card);
     }
     content.append(cards);
     if (offset > 0 || offset + limit < data.total) {
       const pages = node('div', '', 'pagination');
-      if (offset > 0) pages.append(link('← Предыдущие', listUrl(q, Math.max(0, offset - limit))));
-      if (offset + limit < data.total) pages.append(link('Следующие →', listUrl(q, offset + limit)));
+      if (offset > 0) pages.append(link('Предыдущие', listUrl(q, Math.max(0, offset - limit))));
+      if (offset + limit < data.total) pages.append(link('Следующие', listUrl(q, offset + limit)));
       content.append(pages);
     }
     return content;
@@ -201,9 +186,14 @@ function onSubmit(form, busy, action, signal) {
 function renderEditor(id, signal) {
   const target = show('editor');
   $('h1', screen).textContent = id ? 'Редактирование статьи' : 'Новая статья';
-  if (!user || demo) {
-    status(target, demo ? 'В демонстрации доступно чтение статей.' : 'Войдите, чтобы работать со статьями.');
-    if (!demo) target.append(link('Войти', '#login'));
+  if (!user) {
+    status(target, 'Войдите, чтобы работать со статьями.');
+    const login = link('Войти', '#login');
+    login.addEventListener('click', event => {
+      event.preventDefault();
+      go(id ? `#login?next=edit/${id}` : '#login?next=new');
+    });
+    target.append(login);
     return;
   }
   const form = $('form', screen);
@@ -229,12 +219,25 @@ function renderEditor(id, signal) {
   }, signal);
 }
 
-function renderLogin(register, signal) {
+function renderLogin(register, signal, next) {
+  register = register && !demo;
   show('login');
   $('h1', screen).textContent = register ? 'Регистрация' : 'Вход в блог';
   const form = $('form', screen);
   if (demo) {
-    form.replaceWith(node('p', 'Для регистрации и входа запустите проект через Docker.', 'state'));
+    const hint = node('p', `Учебный аккаунт: ${demoAccount.username}. Пароль: ${demoPassword}.`, 'state login-hint');
+    form.before(hint);
+    $('.switch', form).hidden = true;
+    $('button[type=submit]', form).textContent = 'Войти';
+    form.elements.password.autocomplete = 'off';
+    onSubmit(form, 'Входим…', async body => {
+      if (body.username.trim() !== demoAccount.username || body.password !== demoPassword) {
+        throw new Error('Неверные данные учебного аккаунта. Проверьте подсказку над формой.');
+      }
+      setDemoSession(true);
+      user = demoAccount;
+      go(next, 'Учебный вход выполнен.');
+    }, signal);
     return;
   }
   $('button[type=submit]', form).textContent = register ? 'Зарегистрироваться' : 'Войти';
@@ -249,16 +252,15 @@ function renderLogin(register, signal) {
     token = login.access_token;
     try { user = await request('/api/users/me', { signal }); }
     catch (error) { token = ''; throw error; }
-    if (!signal.aborted) go('#list', 'Вход выполнен.');
+    if (!signal.aborted) go(next, 'Вход выполнен.');
   }, signal);
 }
 
 function updateNav(route = location.hash.slice(1).split(/[/?]/)[0] || 'list') {
-  $('#new-link').hidden = !user || demo;
-  $('#login-link').hidden = Boolean(user) || demo;
-  $('#logout').hidden = !user || demo;
-  $('#footer-account').textContent = user ? ` · ${user.username}` : '';
-  for (const [id, active] of [['list-link', ['list', 'article']], ['new-link', ['new', 'edit']], ['login-link', ['login', 'register']]]) {
+  $('#new-link').hidden = !user && !demo;
+  $('#login-link').hidden = Boolean(user);
+  $('#logout').hidden = !user;
+  for (const [id, active] of [['list-link', ['list', 'article']], ['new-link', ['new', 'edit']], ['api-link', ['api']], ['login-link', ['login', 'register']]]) {
     const element = $(`#${id}`);
     if (active.includes(route)) element.setAttribute('aria-current', 'page');
     else element.removeAttribute('aria-current');
@@ -278,6 +280,9 @@ function render(focus = true) {
   const signal = navigation.signal;
   const [path, query] = (location.hash.slice(1) || 'list').split('?');
   const [route, id] = path.split('/');
+  const params = new URLSearchParams(query);
+  const requestedNext = params.get('next') || '';
+  const next = /^(new|edit\/\d+)$/.test(requestedNext) ? `#${requestedNext}` : '#list';
   updateNav(route);
   $('#announcement').textContent = flash;
   $('#announcement').classList.toggle('notice', Boolean(flash));
@@ -285,8 +290,12 @@ function render(focus = true) {
   if (route === 'article' && /^\d+$/.test(id)) renderArticle(id, signal);
   else if (route === 'edit' && /^\d+$/.test(id)) renderEditor(id, signal);
   else if (route === 'new') renderEditor(null, signal);
-  else if (route === 'login' || route === 'register') renderLogin(route === 'register', signal);
-  else renderList(new URLSearchParams(query), signal);
+  else if (route === 'login' || route === 'register') renderLogin(route === 'register', signal, next);
+  else if (route === 'api') {
+    show('api');
+    $('.swagger', screen).hidden = demo;
+  }
+  else renderList(params, signal);
   if (focus) ($('h1', screen) || $('#content')).focus();
 }
 
@@ -296,6 +305,7 @@ $('.skip').addEventListener('click', event => {
   $('#content').focus();
 });
 $('#logout').addEventListener('click', () => {
+  if (demo) setDemoSession(false);
   token = '';
   user = null;
   go('#list', 'Вы вышли из аккаунта.');

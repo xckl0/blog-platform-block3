@@ -12,35 +12,40 @@
   <header class="top">
     <div class="wrap top__inner">
       <a class="brand" href="#list">Блог-платформа</a>
-      <nav aria-label="Разделы">
+      <nav class="top__nav" aria-label="Разделы">
         <a href="#list" id="list-link">Статьи</a>
         <a href="#new" id="new-link" hidden>Написать</a>
+        <a href="#api" id="api-link">Маршруты API</a>
         <a href="#login" id="login-link">Войти</a>
         <button id="logout" type="button" class="quiet" hidden>Выйти</button>
       </nav>
     </div>
   </header>
   <main class="wrap main" id="content" tabindex="-1">
-    <p class="notice" id="demo" hidden>Демонстрация с примерами статей. Для входа и публикации запустите проект через Docker.</p>
+    <p class="notice" id="demo" hidden>Учебная демоверсия. Изменения статей сохраняются в этом браузере.</p>
     <div id="announcement" role="status" aria-live="polite"></div>
     <div id="screen"></div>
   </main>
-  <footer class="wrap footer">Учебная практика · Вариант 4<span id="footer-account"></span></footer>
 
   <template id="list-template">
-    <h1 tabindex="-1">Статьи блога</h1>
-    <form class="search" role="search">
-      <div><label for="search">Поиск по заголовку</label><input id="search" name="q" type="search" maxlength="200" placeholder="Например, Docker"></div>
-      <button type="submit">Найти</button>
-    </form>
+    <div class="list-header">
+      <div class="list-header__intro">
+        <h1 tabindex="-1">Статьи блога</h1>
+        <p>Учебная блог-платформа для чтения и публикации статей.</p>
+      </div>
+      <form class="search" role="search">
+        <div><label for="search">Поиск по заголовку</label><input id="search" name="q" type="search" maxlength="200"></div>
+        <button type="submit">Найти</button>
+      </form>
+    </div>
     <div class="result" aria-busy="false"></div>
   </template>
   <template id="article-template">
-    <a class="back" href="#list">← К статьям</a>
+    <a class="back" href="#list">К статьям</a>
     <div class="result" aria-busy="false"></div>
   </template>
   <template id="editor-template">
-    <a class="back" href="#list">← К статьям</a>
+    <a class="back" href="#list">К статьям</a>
     <h1 tabindex="-1"></h1>
     <div class="result" aria-busy="false"></div>
     <form class="stack" hidden>
@@ -58,6 +63,22 @@
       <p class="form-error" role="alert" hidden></p>
       <div class="actions"><button type="submit"></button><a class="back switch" href="#register"></a></div>
     </form>
+  </template>
+  <template id="api-template">
+    <h1 tabindex="-1">Маршруты API</h1>
+    <p class="api-intro">Эти маршруты доступны в полной версии с FastAPI. Для записи требуется токен JWT в заголовке <code>Authorization: Bearer …</code>.</p>
+    <a class="back swagger" href="/docs">Открыть Swagger UI</a>
+    <dl class="api-list">
+      <div><dt><code>GET /api/health</code></dt><dd>Проверить состояние сервера и базы данных.</dd></div>
+      <div><dt><code>POST /api/auth/register</code></dt><dd>Создать учётную запись.</dd></div>
+      <div><dt><code>POST /api/auth/login</code></dt><dd>Войти и получить JWT.</dd></div>
+      <div><dt><code>GET /api/users/me</code></dt><dd>Получить данные текущего пользователя.</dd></div>
+      <div><dt><code>GET /api/articles</code></dt><dd>Получить список, поиск и страницы списка.</dd></div>
+      <div><dt><code>GET /api/articles/{id}</code></dt><dd>Получить полный текст статьи.</dd></div>
+      <div><dt><code>POST /api/articles</code></dt><dd>Опубликовать новую статью.</dd></div>
+      <div><dt><code>PUT /api/articles/{id}</code></dt><dd>Изменить свою статью.</dd></div>
+      <div><dt><code>DELETE /api/articles/{id}</code></dt><dd>Удалить свою статью.</dd></div>
+    </dl>
   </template>
 </body>
 </html>
