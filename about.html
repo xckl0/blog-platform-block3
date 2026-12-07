@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Блог-платформа Дмитрия Волкова. Учебная практика, индивидуальный вариант 4.">
+  <title>О проекте — Блог-платформа</title>
+  <script>
+    try {
+      if (localStorage.getItem('blog-platform-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="./styles.css?v=mint-palette-1">
+  <link rel="stylesheet" href="./about.css?v=mint-palette-1">
+  <script type="module" src="./about.js?v=14"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top__inner">
+      <a class="brand" href="./#list">Блог</a>
+      <nav class="top__nav" aria-label="Разделы">
+        <a href="./#list"><svg class="nav-icon" width="17" height="17" fill="none" stroke="currentColor" aria-hidden="true"><use href="./navigation.svg#house"/></svg>Главная</a>
+        <a href="./#saved"><svg class="nav-icon" width="17" height="17" fill="none" stroke="currentColor" aria-hidden="true"><use href="./navigation.svg#bookmark"/></svg>Закладки</a>
+        <a href="#features"><svg class="nav-icon" width="17" height="17" fill="none" stroke="currentColor" aria-hidden="true"><use href="./navigation.svg#layers"/></svg>Возможности</a>
+        <a href="#project" class="top__project" aria-current="location"><svg class="nav-icon" width="17" height="17" fill="none" stroke="currentColor" aria-hidden="true"><use href="./navigation.svg#info"/></svg>О проекте</a>
+      </nav>
+      <div class="theme-switch" role="group" aria-label="Цветовая тема">
+        <button class="quiet" type="button" data-theme-choice="light" aria-label="Светлая тема" aria-pressed="true"><svg class="nav-icon" width="13" height="13" fill="none" stroke="currentColor" aria-hidden="true"><use href="./navigation.svg#sun"/></svg>Светлая</button>
+        <button class="quiet" type="button" data-theme-choice="dark" aria-label="Тёмная тема" aria-pressed="false"><svg class="nav-icon" width="13" height="13" fill="none" stroke="currentColor" aria-hidden="true"><use href="./navigation.svg#moon"/></svg>Тёмная</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="intro" id="project" aria-labelledby="project-title" tabindex="-1">
+      <div class="intro__copy">
+        <h1 class="page-heading" id="project-title">О блоге</h1>
+        <p class="description">Учебный проект для чтения и публикации статей. Записи можно искать по заголовку, редактировать и сохранять в закладки.</p>
+        <p class="details">Дмитрий Волков · ИКБО-63-24 · Учебная практика · Вариант 4</p>
+        <div class="actions">
+          <a class="action action--primary" href="./#list">Открыть блог <span class="action__arrow" aria-hidden="true"><span></span></span></a>
+          <a class="action action--code" href="https://github.com/xckl0/blog-platform-block3"><span class="action__code" aria-hidden="true">&lt;/&gt;</span> GitHub</a>
+        </div>
+      </div>
+      <figure class="project-flow project-flow--playing">
+        <figcaption class="project-flow__title">Как устроен блог</figcaption>
+        <ol class="project-flow__steps">
+          <li><span class="project-flow__dot" aria-hidden="true"></span><span class="project-flow__label">Интерфейс</span><strong>Браузер</strong></li>
+          <li><span class="project-flow__dot" aria-hidden="true"></span><span class="project-flow__label">Обработка запросов</span><strong>FastAPI</strong></li>
+          <li><span class="project-flow__dot" aria-hidden="true"></span><span class="project-flow__label">Хранение статей</span><strong>SQLite</strong></li>
+        </ol>
+        <span class="project-flow__pulse" aria-hidden="true"></span>
+        <div class="project-flow__actions">
+          <a class="project-flow__link" href="./#api">Смотреть маршруты API <span aria-hidden="true">→</span></a>
+          <button type="button" class="project-flow__replay" aria-label="Повторить анимацию" title="Повторить анимацию" hidden><span aria-hidden="true">↻</span></button>
+        </div>
+      </figure>
+    </section>
+    <section class="features" id="features" aria-labelledby="features-title" tabindex="-1">
+      <div class="features__heading">
+        <h2 id="features-title">Возможности</h2>
+        <button type="button" class="quiet features__replay" aria-label="Повторить анимацию карточек" title="Повторить анимацию карточек" hidden><span aria-hidden="true">↻</span></button>
+      </div>
+      <ul class="features__list">
+        <li>
+          <span class="feature-icon feature-icon--articles" aria-hidden="true"><span></span></span>
+          <div><strong>Статьи</strong><p>Чтение, публикация и редактирование записей.</p></div>
+        </li>
+        <li>
+          <span class="feature-icon feature-icon--search" aria-hidden="true"><span></span></span>
+          <div><strong>Поиск и закладки</strong><p>Поиск по заголовкам и список сохранённых статей.</p></div>
+        </li>
+        <li>
+          <span class="feature-icon feature-icon--mobile" aria-hidden="true"><span></span></span>
+          <div><strong>Мобильная версия</strong><p>Адаптивная лента, светлая и тёмная темы.</p></div>
+        </li>
+      </ul>
+    </section>
+    <section class="guide" id="guide" aria-labelledby="guide-title" tabindex="-1">
+      <h2 id="guide-title">Как пользоваться блогом</h2>
+      <dl class="guide__list">
+        <div>
+          <dt>Читателю</dt>
+          <dd>Вход для чтения не нужен. Найди статью по заголовку или переключи ленту на компактный список. Закладки сохраняются в браузере.</dd>
+        </div>
+        <div>
+          <dt>Автору</dt>
+          <dd>После входа нажми «Написать», введи заголовок и текст, затем опубликуй статью. Редактировать и удалять записи может их автор.</dd>
+        </div>
+      </dl>
+    </section>
+    <section class="guide" aria-labelledby="versions-title">
+      <h2 id="versions-title">Где работает блог</h2>
+      <dl class="guide__list">
+        <div>
+          <dt>Локально в Docker</dt>
+          <dd>Браузер запрашивает статьи у FastAPI, а сервер читает и сохраняет их в SQLite. При входе сервер выдаёт токен, который подтверждает право пользователя публиковать и менять свои статьи.</dd>
+        </div>
+        <div>
+          <dt>Демоверсия</dt>
+          <dd>В версии для GitHub Pages примеры загружаются из JSON-файла, а изменения сохраняются в браузере. Данные учебного аккаунта есть на странице входа.</dd>
+        </div>
+      </dl>
+      <a class="back guide__demo" href="./?demo#list">Открыть демоверсию <span aria-hidden="true">→</span></a>
+    </section>
+  </main>
+  <footer class="wrap tech">
+    <strong>Технологии</strong>
+    <p>HTML, CSS, JavaScript, FastAPI, SQLite и Docker.</p>
+  </footer>
+</body>
+</html>

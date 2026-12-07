@@ -59,7 +59,7 @@ export async function demoRequest(path, { method, body, signal, user }) {
     return article;
   }
   const article = articles.find(item => item.id === Number(id));
-  if (!article) throw new Error('Статья не найдена.');
+  if (!article) throw Object.assign(new Error('Статья не найдена.'), { status: 404 });
   if (method === 'GET') return article;
   if (article.author_id !== user.id) throw new Error('Изменять статью может только автор.');
   if (method === 'PUT') {

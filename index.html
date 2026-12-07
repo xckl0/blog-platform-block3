@@ -4,41 +4,68 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Блог-платформа</title>
-  <link rel="stylesheet" href="./styles.css">
-  <script type="module" src="./app.js"></script>
+  <script>
+    try {
+      if (localStorage.getItem('blog-platform-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="./styles.css?v=mint-palette-1">
+  <script type="module" src="./app.js?v=13"></script>
 </head>
 <body>
   <a class="skip" href="#content">К содержанию</a>
   <header class="top">
     <div class="wrap top__inner">
-      <a class="brand" href="#list">Блог-платформа</a>
+      <a class="brand" href="#list">Блог</a>
       <nav class="top__nav" aria-label="Разделы">
-        <a href="#list" id="list-link">Статьи</a>
-        <a href="#new" id="new-link" hidden>Написать</a>
-        <a href="#api" id="api-link">Маршруты API</a>
-        <a href="#login" id="login-link">Войти</a>
-        <button id="logout" type="button" class="quiet" hidden>Выйти</button>
+        <a href="#list" id="list-link"><svg class="nav-icon" width="17" height="17" fill="none" stroke="currentColor" aria-hidden="true"><use href="./navigation.svg#house"/></svg>Главная</a>
+        <a href="#saved" id="saved-link"><svg class="nav-icon" width="17" height="17" fill="none" stroke="currentColor" aria-hidden="true"><use href="./navigation.svg#bookmark"/></svg>Закладки</a>
+        <a href="#api" id="api-link"><svg class="nav-icon" width="17" height="17" fill="none" stroke="currentColor" aria-hidden="true"><use href="./navigation.svg#code"/></svg>Маршруты API</a>
+        <a href="#login" id="login-link"><svg class="nav-icon" width="17" height="17" fill="none" stroke="currentColor" aria-hidden="true"><use href="./navigation.svg#enter"/></svg>Войти</a>
+        <button id="logout" type="button" class="quiet" hidden><svg class="nav-icon" width="17" height="17" fill="none" stroke="currentColor" aria-hidden="true"><use href="./navigation.svg#exit"/></svg>Выйти</button>
+        <a href="./about.html" id="project-link" class="top__project"><svg class="nav-icon" width="17" height="17" fill="none" stroke="currentColor" aria-hidden="true"><use href="./navigation.svg#info"/></svg>О проекте</a>
       </nav>
+      <div class="theme-switch" role="group" aria-label="Цветовая тема">
+        <button class="quiet" type="button" data-theme-choice="light" aria-label="Светлая тема" aria-pressed="true"><svg class="nav-icon" width="13" height="13" fill="none" stroke="currentColor" aria-hidden="true"><use href="./navigation.svg#sun"/></svg>Светлая</button>
+        <button class="quiet" type="button" data-theme-choice="dark" aria-label="Тёмная тема" aria-pressed="false"><svg class="nav-icon" width="13" height="13" fill="none" stroke="currentColor" aria-hidden="true"><use href="./navigation.svg#moon"/></svg>Тёмная</button>
+      </div>
     </div>
   </header>
+  <div class="read-progress" aria-hidden="true" hidden></div>
   <main class="wrap main" id="content" tabindex="-1">
     <p class="notice" id="demo" hidden>Учебная демоверсия. Изменения статей сохраняются в этом браузере.</p>
-    <div id="announcement" role="status" aria-live="polite"></div>
+    <div id="announcement" class="notice" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div id="page-actions">
+      <a href="#new" id="new-link" hidden><span class="new-link__icon" aria-hidden="true">+</span> Написать статью</a>
+    </div>
     <div id="screen"></div>
   </main>
 
   <template id="list-template">
     <div class="list-header">
-      <div class="list-header__intro">
-        <h1 tabindex="-1">Статьи блога</h1>
-        <p>Учебная блог-платформа для чтения и публикации статей.</p>
+      <div class="list-header__heading">
+        <div class="list-header__intro">
+          <h1 class="page-heading" tabindex="-1">Статьи блога</h1>
+        </div>
       </div>
       <form class="search" role="search">
-        <div><label for="search">Поиск по заголовку</label><input id="search" name="q" type="search" maxlength="200"></div>
-        <button type="submit">Найти</button>
+        <label for="search">Поиск по заголовку</label>
+        <div class="search__field"><input id="search" name="q" type="search" maxlength="200"><button type="submit">Найти</button></div>
       </form>
     </div>
-    <div class="result" aria-busy="false"></div>
+    <div class="feed" data-feed-view="cards">
+      <div class="feed-toolbar">
+        <div class="feed-tools">
+          <a class="bookmarks-link" href="#saved"><span class="bookmark-icon" aria-hidden="true"></span><span class="bookmarks-label">Закладки</span><span class="bookmarks-count"></span></a>
+          <p class="feed-count meta" aria-live="polite"></p>
+        </div>
+        <div class="view-switch" role="group" aria-label="Вид ленты">
+          <button type="button" data-view="cards" aria-pressed="true"><span class="view-icon view-icon--cards" aria-hidden="true"></span>Карточки</button>
+          <button type="button" data-view="rows" aria-pressed="false"><span class="view-icon view-icon--rows" aria-hidden="true"></span>Список</button>
+        </div>
+      </div>
+      <div class="result" aria-busy="false"></div>
+    </div>
   </template>
   <template id="article-template">
     <a class="back" href="#list">К статьям</a>
@@ -49,19 +76,30 @@
     <h1 tabindex="-1"></h1>
     <div class="result" aria-busy="false"></div>
     <form class="stack" hidden>
-      <div><label for="title">Заголовок</label><input id="title" name="title" required maxlength="200"></div>
-      <div><label for="article-text">Текст статьи</label><textarea id="article-text" name="content" required maxlength="20000" rows="9"></textarea></div>
+      <div><label for="title">Заголовок</label><input id="title" name="title" required maxlength="200" placeholder="О чём статья?"></div>
+      <div><label for="article-text">Текст статьи</label><textarea id="article-text" name="content" required maxlength="20000" rows="7" aria-describedby="article-count"></textarea><p class="meta editor-count" id="article-count"></p></div>
       <p class="form-error" role="alert" hidden></p>
-      <div class="actions"><button type="submit">Сохранить</button><a class="back cancel" href="#list">Отмена</a></div>
+      <div class="actions"><button type="submit">Опубликовать</button><a class="back cancel" href="#list">Отмена</a></div>
     </form>
   </template>
   <template id="login-template">
     <h1 tabindex="-1"></h1>
+    <div class="state login-hint" hidden>
+      <strong>Учебный аккаунт</strong>
+      <dl class="login-hint__credentials">
+        <div><dt>Логин</dt><dd><code id="demo-username"></code></dd></div>
+        <div><dt>Пароль</dt><dd><code id="demo-password"></code></dd></div>
+      </dl>
+    </div>
     <form class="stack">
       <div><label for="username">Имя пользователя</label><input id="username" name="username" autocomplete="username" required minlength="3" maxlength="64" autocapitalize="none" spellcheck="false"></div>
       <div><label for="password">Пароль</label><input id="password" name="password" type="password" required minlength="10" maxlength="128"></div>
       <p class="form-error" role="alert" hidden></p>
-      <div class="actions"><button type="submit"></button><a class="back switch" href="#register"></a></div>
+      <div class="actions">
+        <button type="submit"></button>
+        <a class="back switch" href="#register"></a>
+        <a class="back demo-entry" href="?demo#login" hidden>Войти в демоверсию</a>
+      </div>
     </form>
   </template>
   <template id="api-template">
