@@ -9,8 +9,8 @@
       if (localStorage.getItem('blog-platform-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
     } catch {}
   </script>
-  <link rel="stylesheet" href="./styles.css?v=mint-palette-1">
-  <script type="module" src="./app.js?v=13"></script>
+  <link rel="stylesheet" href="./styles.css?v=pins-folders-1">
+  <script type="module" src="./app.js?v=pins-folders-1"></script>
 </head>
 <body>
   <a class="skip" href="#content">К содержанию</a>
@@ -19,11 +19,15 @@
       <a class="brand" href="#list">Блог</a>
       <nav class="top__nav" aria-label="Разделы">
         <a href="#list" id="list-link"><svg class="nav-icon" width="17" height="17" fill="none" stroke="currentColor" aria-hidden="true"><use href="./navigation.svg#house"/></svg>Главная</a>
+        <a href="#profile" id="profile-link" hidden><svg class="nav-icon" width="17" height="17" fill="none" stroke="currentColor" aria-hidden="true"><use href="./navigation.svg?v=2#user"/></svg>Профиль</a>
+        <a href="#notifications" id="notifications-link" hidden><svg class="nav-icon" width="17" height="17" fill="none" stroke="currentColor" aria-hidden="true"><use href="./navigation.svg?v=likes-1#bell"/></svg>Уведомления<span class="notification-count" hidden></span></a>
         <a href="#saved" id="saved-link"><svg class="nav-icon" width="17" height="17" fill="none" stroke="currentColor" aria-hidden="true"><use href="./navigation.svg#bookmark"/></svg>Закладки</a>
-        <a href="#api" id="api-link"><svg class="nav-icon" width="17" height="17" fill="none" stroke="currentColor" aria-hidden="true"><use href="./navigation.svg#code"/></svg>Маршруты API</a>
         <a href="#login" id="login-link"><svg class="nav-icon" width="17" height="17" fill="none" stroke="currentColor" aria-hidden="true"><use href="./navigation.svg#enter"/></svg>Войти</a>
         <button id="logout" type="button" class="quiet" hidden><svg class="nav-icon" width="17" height="17" fill="none" stroke="currentColor" aria-hidden="true"><use href="./navigation.svg#exit"/></svg>Выйти</button>
-        <a href="./about.html" id="project-link" class="top__project"><svg class="nav-icon" width="17" height="17" fill="none" stroke="currentColor" aria-hidden="true"><use href="./navigation.svg#info"/></svg>О проекте</a>
+        <div class="top__utilities">
+          <a href="#api" id="api-link"><svg class="nav-icon" width="17" height="17" fill="none" stroke="currentColor" aria-hidden="true"><use href="./navigation.svg#code"/></svg>Маршруты API</a>
+          <a href="./about.html" id="project-link"><svg class="nav-icon" width="17" height="17" fill="none" stroke="currentColor" aria-hidden="true"><use href="./navigation.svg#info"/></svg>О проекте</a>
+        </div>
       </nav>
       <div class="theme-switch" role="group" aria-label="Цветовая тема">
         <button class="quiet" type="button" data-theme-choice="light" aria-label="Светлая тема" aria-pressed="true"><svg class="nav-icon" width="13" height="13" fill="none" stroke="currentColor" aria-hidden="true"><use href="./navigation.svg#sun"/></svg>Светлая</button>
@@ -48,11 +52,35 @@
           <h1 class="page-heading" tabindex="-1">Статьи блога</h1>
         </div>
       </div>
+      <nav class="feed-tabs" aria-label="Разделы ленты">
+        <a href="#list">Все статьи</a>
+        <a href="#following">По подпискам</a>
+      </nav>
       <form class="search" role="search">
         <label for="search">Поиск по заголовку</label>
         <div class="search__field"><input id="search" name="q" type="search" maxlength="200"><button type="submit">Найти</button></div>
       </form>
     </div>
+    <section class="bookmark-folders" aria-label="Папки закладок" hidden>
+      <div class="bookmark-folders__toolbar">
+        <div class="bookmark-folder-picker">
+          <label for="bookmark-folder">Папка</label>
+          <select id="bookmark-folder"></select>
+        </div>
+        <button type="button" class="quiet" data-folder-action="create">Новая папка</button>
+        <button type="button" class="quiet" data-folder-action="rename" hidden>Переименовать</button>
+        <button type="button" class="quiet" data-folder-action="remove" hidden>Удалить папку</button>
+      </div>
+      <form class="bookmark-folder-editor" hidden>
+        <label for="bookmark-folder-name">Название папки</label>
+        <input id="bookmark-folder-name" name="name" maxlength="40" required>
+        <div class="actions">
+          <button type="submit">Сохранить папку</button>
+          <button type="button" class="quiet" data-folder-action="cancel">Отмена</button>
+        </div>
+        <p class="form-error" role="alert" hidden></p>
+      </form>
+    </section>
     <div class="feed" data-feed-view="cards">
       <div class="feed-toolbar">
         <div class="feed-tools">
@@ -102,6 +130,52 @@
       </div>
     </form>
   </template>
+  <template id="profile-template">
+    <h1 tabindex="-1">Профиль</h1>
+    <div class="result" aria-busy="false"></div>
+  </template>
+  <template id="profile-edit-template">
+    <h1 tabindex="-1">Редактирование профиля</h1>
+    <div class="result" aria-busy="false"></div>
+    <form class="stack profile-form" hidden>
+      <div class="profile-photo">
+        <span class="profile-avatar profile-avatar--large profile-photo__preview" aria-hidden="true"></span>
+        <div class="profile-photo__controls">
+          <label for="profile-photo">Фото профиля</label>
+          <input id="profile-photo" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="profile-photo-hint">
+          <p id="profile-photo-hint" class="meta">JPG, PNG или WebP, до 8 МБ.</p>
+          <p class="profile-photo__error" role="alert" hidden></p>
+          <button type="button" class="quiet profile-photo__remove" hidden>Убрать фото</button>
+        </div>
+      </div>
+      <div>
+        <label for="profile-name">Отображаемое имя</label>
+        <input id="profile-name" name="display_name" required maxlength="60" autocomplete="nickname">
+      </div>
+      <div>
+        <label for="profile-bio">О себе</label>
+        <textarea id="profile-bio" name="bio" maxlength="280" rows="3"></textarea>
+      </div>
+      <fieldset class="profile-choices">
+        <legend>Цвет инициалов</legend>
+        <div class="profile-choices__list">
+          <label><input type="radio" name="avatar" value="0" checked><span class="profile-avatar" data-avatar="0" aria-hidden="true"></span><span>Мятный</span></label>
+          <label><input type="radio" name="avatar" value="1"><span class="profile-avatar" data-avatar="1" aria-hidden="true"></span><span>Сиреневый</span></label>
+          <label><input type="radio" name="avatar" value="2"><span class="profile-avatar" data-avatar="2" aria-hidden="true"></span><span>Янтарный</span></label>
+          <label><input type="radio" name="avatar" value="3"><span class="profile-avatar" data-avatar="3" aria-hidden="true"></span><span>Графитовый</span></label>
+        </div>
+      </fieldset>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="actions"><button type="submit">Сохранить профиль</button><a class="back" href="#profile">Отмена</a></div>
+    </form>
+  </template>
+  <template id="notifications-template">
+    <div class="notifications__heading">
+      <h1 class="page-heading" tabindex="-1">Уведомления</h1>
+      <button class="quiet" type="button" id="read-all-notifications" hidden>Отметить всё прочитанным</button>
+    </div>
+    <div class="result" aria-busy="false"></div>
+  </template>
   <template id="api-template">
     <h1 tabindex="-1">Маршруты API</h1>
     <p class="api-intro">Эти маршруты доступны в полной версии с FastAPI. Для записи требуется токен JWT в заголовке <code>Authorization: Bearer …</code>.</p>
@@ -111,11 +185,18 @@
       <div><dt><code>POST /api/auth/register</code></dt><dd>Создать учётную запись.</dd></div>
       <div><dt><code>POST /api/auth/login</code></dt><dd>Войти и получить JWT.</dd></div>
       <div><dt><code>GET /api/users/me</code></dt><dd>Получить данные текущего пользователя.</dd></div>
-      <div><dt><code>GET /api/articles</code></dt><dd>Получить список, поиск и страницы списка.</dd></div>
+      <div><dt><code>GET /api/profiles/{id}</code></dt><dd>Посмотреть публичный профиль автора.</dd></div>
+      <div><dt><code>PUT /api/users/me/profile</code></dt><dd>Обновить свой профиль после входа.</dd></div>
+      <div><dt><code>PUT /api/users/me/pin</code></dt><dd>Закрепить свою статью в профиле или снять закрепление.</dd></div>
+      <div><dt><code>PUT /api/profiles/{id}/follow</code></dt><dd>Подписаться на автора или отписаться.</dd></div>
+      <div><dt><code>GET /api/articles</code></dt><dd>Получить список статей с поиском, фильтром по автору или подпискам и разбивкой на страницы.</dd></div>
       <div><dt><code>GET /api/articles/{id}</code></dt><dd>Получить полный текст статьи.</dd></div>
       <div><dt><code>POST /api/articles</code></dt><dd>Опубликовать новую статью.</dd></div>
       <div><dt><code>PUT /api/articles/{id}</code></dt><dd>Изменить свою статью.</dd></div>
       <div><dt><code>DELETE /api/articles/{id}</code></dt><dd>Удалить свою статью.</dd></div>
+      <div><dt><code>PUT /api/articles/{id}/reaction</code></dt><dd>Поставить или снять лайк после входа.</dd></div>
+      <div><dt><code>GET /api/notifications</code></dt><dd>Посмотреть свои уведомления.</dd></div>
+      <div><dt><code>PUT /api/notifications/read</code></dt><dd>Отметить уведомления прочитанными.</dd></div>
     </dl>
   </template>
 </body>

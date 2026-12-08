@@ -10,7 +10,7 @@
       if (localStorage.getItem('blog-platform-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
     } catch {}
   </script>
-  <link rel="stylesheet" href="./styles.css?v=mint-palette-1">
+  <link rel="stylesheet" href="./styles.css?v=following-1">
   <link rel="stylesheet" href="./about.css?v=mint-palette-1">
   <script type="module" src="./about.js?v=14"></script>
 </head>
@@ -22,7 +22,10 @@
         <a href="./#list"><svg class="nav-icon" width="17" height="17" fill="none" stroke="currentColor" aria-hidden="true"><use href="./navigation.svg#house"/></svg>Главная</a>
         <a href="./#saved"><svg class="nav-icon" width="17" height="17" fill="none" stroke="currentColor" aria-hidden="true"><use href="./navigation.svg#bookmark"/></svg>Закладки</a>
         <a href="#features"><svg class="nav-icon" width="17" height="17" fill="none" stroke="currentColor" aria-hidden="true"><use href="./navigation.svg#layers"/></svg>Возможности</a>
-        <a href="#project" class="top__project" aria-current="location"><svg class="nav-icon" width="17" height="17" fill="none" stroke="currentColor" aria-hidden="true"><use href="./navigation.svg#info"/></svg>О проекте</a>
+        <div class="top__utilities">
+          <a href="./#api"><svg class="nav-icon" width="17" height="17" fill="none" stroke="currentColor" aria-hidden="true"><use href="./navigation.svg#code"/></svg>Маршруты API</a>
+          <a href="#project" aria-current="location"><svg class="nav-icon" width="17" height="17" fill="none" stroke="currentColor" aria-hidden="true"><use href="./navigation.svg#info"/></svg>О проекте</a>
+        </div>
       </nav>
       <div class="theme-switch" role="group" aria-label="Цветовая тема">
         <button class="quiet" type="button" data-theme-choice="light" aria-label="Светлая тема" aria-pressed="true"><svg class="nav-icon" width="13" height="13" fill="none" stroke="currentColor" aria-hidden="true"><use href="./navigation.svg#sun"/></svg>Светлая</button>
